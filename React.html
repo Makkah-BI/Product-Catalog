@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes"
+    />
+    <title>React Product Catalog</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: #f5f7fb;
+        padding: 2rem 1.5rem;
+        color: #1e293b;
+      }
+      .app-container {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .catalog-header {
+        margin-bottom: 2rem;
+      }
+      h1 {
+        font-size: 1.9rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1e293b, #2d3a4e);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        letter-spacing: -0.3px;
+      }
+      .subhead {
+        color: #5b6e8c;
+        font-size: 0.95rem;
+        margin-bottom: 1.75rem;
+        border-left: 3px solid #3b82f6;
+        padding-left: 0.75rem;
+      }
+      .filter-bar {
+        background: white;
+        border-radius: 1.25rem;
+        padding: 1rem 1.5rem;
+        box-shadow:
+          0 4px 12px rgba(0, 0, 0, 0.03),
+          0 1px 2px rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid #e9eef3;
+      }
+      .search-wrapper {
+        flex: 2;
+        min-width: 200px;
+      }
+      .search-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border-radius: 60px;
+        border: 1px solid #dce3ec;
+        font-size: 0.9rem;
+        font-family: inherit;
+        outline: none;
+      }
+      .search-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+      }
+      .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: #f8fafc;
+        padding: 0.45rem 1rem;
+        border-radius: 60px;
+        border: 1px solid #e2e8f0;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 0.9rem;
+      }
+      .checkbox-wrapper input {
+        width: 1.1rem;
+        height: 1.1rem;
+        cursor: pointer;
+        accent-color: #3b82f6;
+      }
+      .result-stats {
+        font-size: 0.85rem;
+        background: #eef2ff;
+        padding: 0.3rem 0.9rem;
+        border-radius: 40px;
+        color: #1e40af;
+        font-weight: 500;
+      }
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.8rem;
+      }
+      .product-card {
+        background: white;
+        border-radius: 1.25rem;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        border: 1px solid #eef2f8;
+        display: flex;
+        flex-direction: column;
+      }
+      .product-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1);
+      }
+      .card-content {
+        padding: 1.3rem 1.2rem 1.2rem;
+        flex: 1;
+      }
+      .product-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #0f172a;
+      }
+      .product-price {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: #0f3b5e;
+        margin: 0.6rem 0 0.9rem;
+      }
+      .product-price::before {
+        content: "$";
+        font-size: 1rem;
+        font-weight: 500;
+        color: #54708f;
+      }
+      .stock-badge {
+        display: inline-block;
+        padding: 0.3rem 0.9rem;
+        border-radius: 40px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+      }
+      .stock-in {
+        background: #e0f2e7;
+        color: #0b5e42;
+        border-left: 3px solid #2ecc71;
+      }
+      .stock-out {
+        background: #fee9e6;
+        color: #b91c1c;
+        border-left: 3px solid #ef4444;
+      }
+      .card-footer {
+        margin-top: 0.75rem;
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.7rem;
+        color: #7c8ba0;
+        border-top: 1px solid #f0f2f5;
+        padding-top: 0.75rem;
+      }
+      .product-id {
+        font-family: monospace;
+        background: #f1f5f9;
+        padding: 0.15rem 0.5rem;
+        border-radius: 20px;
+      }
+      .empty-state {
+        background: #ffffffd9;
+        text-align: center;
+        padding: 3.5rem 2rem;
+        border-radius: 2rem;
+        border: 1px dashed #cbd5e1;
+        margin: 2rem 0;
+      }
+      .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.6;
+      }
+      .empty-state p {
+        font-size: 1.1rem;
+        color: #475569;
+        font-weight: 500;
+      }
+      .empty-state small {
+        color: #6c7a91;
+        display: block;
+        margin-top: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+
+    <script type="text/babel">
+      // --- Product data (at least 8 items) ---
+      const products = [
+        {
+          id: 1,
+          title: "Wireless Noise Cancelling Headphones",
+          price: 129.99,
+          inStock: true,
+        },
+        {
+          id: 2,
+          title: "Mechanical Gaming Keyboard RGB",
+          price: 89.5,
+          inStock: true,
+        },
+        {
+          id: 3,
+          title: "27-inch 4K UHD Monitor",
+          price: 349.99,
+          inStock: false,
+        },
+        {
+          id: 4,
+          title: "Ergonomic Vertical Mouse",
+          price: 39.95,
+          inStock: true,
+        },
+        {
+          id: 5,
+          title: "Ultra-Fast 1TB NVMe SSD",
+          price: 119.99,
+          inStock: false,
+        },
+        {
+          id: 6,
+          title: "Smartphone Gimbal Stabilizer",
+          price: 99.0,
+          inStock: true,
+        },
+        {
+          id: 7,
+          title: "USB-C Thunderbolt Dock",
+          price: 199.99,
+          inStock: true,
+        },
+        {
+          id: 8,
+          title: "Portable Bluetooth Speaker",
+          price: 59.49,
+          inStock: false,
+        },
+      ];
+
+      // --- Reusable ProductCard component ---
+      const ProductCard = ({ product }) => {
+        const { id, title, price, inStock } = product;
+        const stockLabel = inStock ? "In Stock" : "Out of Stock";
+        const stockClass = inStock ? "stock-in" : "stock-out";
+
+        return (
+          <div className="product-card">
+            <div className="card-content">
+              <h3 className="product-title">{title}</h3>
+              <div className="product-price">{price.toFixed(2)}</div>
+              <div className={`stock-badge ${stockClass}`}>{stockLabel}</div>
+              <div className="card-footer">
+                <span className="product-id">ID: {id}</span>
+                <span>{inStock ? " Available" : " Unavailable"}</span>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // --- Main App with controlled filters ---
+      const App = () => {
+        const [searchTerm, setSearchTerm] = React.useState("");
+        const [onlyInStock, setOnlyInStock] = React.useState(false);
+
+        // Filter logic: by title (case‑insensitive) and stock status
+        const filteredProducts = React.useMemo(() => {
+          return products.filter((product) => {
+            const matchesSearch = product.title
+              .toLowerCase()
+              .includes(searchTerm.toLowerCase());
+            const matchesStock = onlyInStock ? product.inStock : true;
+            return matchesSearch && matchesStock;
+          });
+        }, [searchTerm, onlyInStock]);
+
+        return (
+          <div className="app-container">
+            <div className="catalog-header">
+              <h1>Product Explorer</h1>
+              <div className="subhead">Search & Stock Filter</div>
+            </div>
+
+            <div className="filter-bar">
+              <div className="search-wrapper">
+                <input
+                  type="text"
+                  className="search-input"
+                  placeholder="Search by product title..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </div>
+              <label className="checkbox-wrapper">
+                <input
+                  type="checkbox"
+                  checked={onlyInStock}
+                  onChange={(e) => setOnlyInStock(e.target.checked)}
+                />
+                <span>In Stock Only</span>
+              </label>
+              <div className="result-stats">
+                {filteredProducts.length} / {products.length} products
+              </div>
+            </div>
+
+            {filteredProducts.length === 0 ? (
+              <div className="empty-state">
+                <div className="empty-state-icon"></div>
+                <p>No products match your search</p>
+                <small>
+                  {searchTerm
+                    ? `Try a different keyword or clear "${searchTerm}"`
+                    : onlyInStock
+                      ? "No items currently in stock — uncheck 'In Stock Only' to see all"
+                      : "No products found, check back soon!"}
+                </small>
+              </div>
+            ) : (
+              <div className="products-grid">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
